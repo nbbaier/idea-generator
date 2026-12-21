@@ -1,0 +1,16 @@
+[install]
+# Security exemption: allow the Next.js 16.5.3 security release before the
+# global 7-day minimumReleaseAge elapses. Only next and @next/* are exempt.
+minimumReleaseAgeExcludes = [
+  "next",
+  "@next/env",
+  "@next/safe-image-optimization",
+  "@next/swc-darwin-arm64",
+  "@next/swc-darwin-x64",
+  "@next/swc-linux-arm64-gnu",
+  "@next/swc-linux-arm64-musl",
+  "@next/swc-linux-x64-gnu",
+  "@next/swc-linux-x64-musl",
+  "@next/swc-win32-arm64-msvc",
+  "@next/swc-win32-x64-msvc",
+]
