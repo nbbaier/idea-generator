@@ -15,18 +15,23 @@ import { toast } from "@/hooks/use-toast";
 export default function Page() {
 	const [resultMarkdown, setResultMarkdown] = useState("");
 	const [isStreaming, setIsStreaming] = useState(false);
+	const [errorMessage, setErrorMessage] = useState("");
 
 	const generateProjectIdea = useCallback(async () => {
 		try {
 			setIsStreaming(true);
 			setResultMarkdown("");
+			setErrorMessage("");
 			const response = await fetch("/api/generate", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ messages: [] }),
 			});
 			if (!response.ok || !response.body) {
-				throw new Error("Failed to start streaming response");
+				const body = await response.json().catch(() => null);
+				throw new Error(
+					body?.error ?? `Request failed with status ${response.status}`,
+				);
 			}
 			const reader = response.body.getReader();
 			const decoder = new TextDecoder();
@@ -41,6 +46,7 @@ export default function Page() {
 			setResultMarkdown((prev) => prev + decoder.decode());
 		} catch (error: unknown) {
 			const message = error instanceof Error ? error.message : "Unknown error";
+			setErrorMessage(message);
 			toast({
 				title: "Generation Failed",
 				description: message,
@@ -75,6 +81,7 @@ export default function Page() {
 
 		setIsStreaming(true);
 		setResultMarkdown("");
+		setErrorMessage("");
 
 		const words = mockContent.split(" ");
 		let currentText = "";
@@ -107,6 +114,15 @@ export default function Page() {
 								</div>
 							)}
 						</div>
+
+						{errorMessage && (
+							<p
+								role="alert"
+								className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700"
+							>
+								Generation failed: {errorMessage}
+							</p>
+						)}
 
 						<div className="flex justify-center">
 							<div className="flex gap-3">

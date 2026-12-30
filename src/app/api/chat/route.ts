@@ -1,5 +1,6 @@
 import { openai } from "@ai-sdk/openai";
 import { type ModelMessage, streamText } from "ai";
+import { toTextResponse } from "@/lib/stream-response";
 
 export const maxDuration = 30;
 
@@ -174,7 +175,7 @@ export async function POST(request: Request) {
 			temperature: config.temperature,
 		});
 
-		return result.toTextStreamResponse();
+		return await toTextResponse(result);
 	} catch (error) {
 		const duration = Date.now() - startTime;
 
